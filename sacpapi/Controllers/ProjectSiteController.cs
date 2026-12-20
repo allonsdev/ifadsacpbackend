@@ -50,7 +50,7 @@ namespace sacpapi.Controllers
                 {
                     w.Id,
                     w.Name,
-                    SiteType = "Water Point",
+                    SiteType = "VBU",
                     w.District,
                     w.Longitude,
                     w.Latitude,
@@ -78,10 +78,46 @@ namespace sacpapi.Controllers
                 })
                 .ToList();
 
+            // Get all School Business Units
+            var schoolBusinessUnits = _context.SchoolBusinessUnitv2
+                .Select(s => new
+                {
+                    s.Id,
+                    s.Name,
+                    SiteType = "School Business Unit",
+                    s.District,
+                    s.Longitude,
+                    s.Latitude,
+                    s.NumberOfIndividuals,
+                    s.Men,
+                    s.Women,
+                    s.Youth
+                })
+                .ToList();
+
+            // Get all Youth Business Units
+            var youthBusinessUnits = _context.YouthBusinessUnits
+                .Select(y => new
+                {
+                    y.Id,
+                    y.Name,
+                    SiteType = "Youth Business Unit",
+                    y.District,
+                    y.Longitude,
+                    y.Latitude,
+                    y.NumberOfIndividuals,
+                    y.Men,
+                    y.Women,
+                    y.Youth
+                })
+                .ToList();
+
             // Add all entries to mixedEntries list
             mixedEntries.AddRange(projectSites);
             mixedEntries.AddRange(waterPoints);
             mixedEntries.AddRange(irrigationSchemes);
+            mixedEntries.AddRange(schoolBusinessUnits);
+            mixedEntries.AddRange(youthBusinessUnits);
 
             return mixedEntries;
         }

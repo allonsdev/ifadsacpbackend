@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using PrimasysSACP3.Models;
 using sacpapi.Models;
+using static sacpapi.Models.Dash;
 
 namespace sacpapi.Data
 {
@@ -83,12 +85,24 @@ namespace sacpapi.Data
         public DbSet<SchoolBusinessUnit> SchoolBusinessUnits { get; set; }
         public DbSet<EmploymentRecord> EmploymentRecords { get; set; }
         public DbSet<IrrigationSchemesDatabase> IrrigationScheme { get; set; }
+
+        public DbSet<Dash> Dash { get; set; }
+
+
+        public DbSet<SchoolBusinessUnitsV2> SchoolBusinessUnitv2 { get; set; }
+        public DbSet<YouthBusinessUnit> YouthBusinessUnits { get; set; }
+
+        public DbSet<SacpYbuMember> SacpYbuMembers { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.Entity<StakeParticipant>()
            .ToTable("tblStakeParticipants");
 
+
+
+
+            modelBuilder.Entity<Dash>().HasNoKey();
             modelBuilder.Entity<Participants>(entity =>
             {
                 // 1. Map to the correct table name seen in your screenshot

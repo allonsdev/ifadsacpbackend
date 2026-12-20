@@ -85,10 +85,7 @@
         [StringLength(255)]
         public string? SpecifyTrainingMostBeneficial { get; set; }
 
-        // ✅ Computed Total (Male + Female)
-        [NotMapped]
-        public int? Total => (Male ?? 0) + (Female ?? 0);
+       
 
-        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

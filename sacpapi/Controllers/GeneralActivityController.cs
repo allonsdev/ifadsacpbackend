@@ -60,73 +60,105 @@ namespace sacpapi.Controllers
 
         // GET: api/Participants/DownloadParticipants/{gtid}
         [HttpGet("DownloadParticipants/{gtid}")]
-        public async Task<IActionResult> DownloadParticipants(int gtid)
+        public async Task<IActionResult> DownloadParticipants(int gtid, [FromQuery] string? groupType)
         {
-            // 1️⃣ Retrieve participants with the given GTID
-            var participants = await _context.Participants
-                .Where(p => p.Gtid == gtid)
-                .OrderBy(p => p.HhNationalId)
-                .ToListAsync();
-
-            if (!participants.Any())
-                return NotFound($"No participants found for GeneralActivityID {gtid}.");
-
             ExcelPackage.License.SetNonCommercialPersonal("Tafadzwa Mazani");
             using var package = new ExcelPackage();
             var worksheet = package.Workbook.Worksheets.Add("Participants");
 
-            // 3️⃣ Add header row
-            var headers = new[]
+            // ── STAKEHOLDERS ────────────────────────────────────────────────
+            if (groupType?.ToUpper() == "STAKEHOLDER")
             {
-                "HhNationalId",
-                "FirstName",
-                "Surname",
-                "Gender",
-                "YearOfBirth",
-                "GroupType",
-                "CategoryName",
-                "ParticipantNationalId",
-                "PwdTin",
-                "HhGender",
-                "ContactNumber",
-                "CreatedBy"
-            };
+                var gtidStr = gtid.ToString();
 
-            for (int i = 0; i < headers.Length; i++)
+                var stakeholders = await _context.StakeholderParticipants
+                    .Where(s => s.Gtid.Trim() == gtidStr)
+                    .ToListAsync();
+
+                if (!stakeholders.Any())
+                    return NotFound($"No stakeholders found for Activity {gtid}.");
+
+                var headers = new[]
+                {
+            "Id", "NameOfParticipant", "Sex", "Organisation",
+            "Position", "ContactNumber", "EmailAddress", "UploadedBy", "UploadedDate"
+        };
+
+                for (int i = 0; i < headers.Length; i++)
+                {
+                    var cell = worksheet.Cells[1, i + 1];
+                    cell.Value = headers[i];
+                    cell.Style.Font.Bold = true;
+                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                }
+
+                int row = 2;
+                foreach (var s in stakeholders)
+                {
+                    worksheet.Cells[row, 1].Value = s.Id;
+                    worksheet.Cells[row, 2].Value = s.NameOfParticipant;
+                    worksheet.Cells[row, 3].Value = s.Sex;
+                    worksheet.Cells[row, 4].Value = s.Organisation;
+                    worksheet.Cells[row, 5].Value = s.Position;
+                    worksheet.Cells[row, 6].Value = s.ContactNumber;
+                    worksheet.Cells[row, 7].Value = s.EmailAddress;
+                    worksheet.Cells[row, 8].Value = s.UploadedBy;
+                    worksheet.Cells[row, 9].Value = s.UploadedDate.ToString("yyyy-MM-dd HH:mm");
+                    row++;
+                }
+            }
+            // ── REGULAR PARTICIPANTS ─────────────────────────────────────────
+            else
             {
-                worksheet.Cells[1, i + 1].Value = headers[i];
-                worksheet.Cells[1, i + 1].Style.Font.Bold = true;
-                worksheet.Cells[1, i + 1].Style.Fill.PatternType = ExcelFillStyle.Solid;
-                worksheet.Cells[1, i + 1].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                var participants = await _context.Participants
+                    .Where(p => p.Gtid == gtid)
+                    .OrderBy(p => p.HhNationalId)
+                    .ToListAsync();
+
+                if (!participants.Any())
+                    return NotFound($"No participants found for Activity {gtid}.");
+
+                var headers = new[]
+                {
+            "HhNationalId", "FirstName", "Surname", "Gender",
+            "YearOfBirth", "GroupType", "CategoryName", "ParticipantNationalId",
+            "PwdTin", "HhGender", "ContactNumber", "CreatedBy"
+        };
+
+                for (int i = 0; i < headers.Length; i++)
+                {
+                    var cell = worksheet.Cells[1, i + 1];
+                    cell.Value = headers[i];
+                    cell.Style.Font.Bold = true;
+                    cell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    cell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGray);
+                }
+
+                int row = 2;
+                foreach (var p in participants)
+                {
+                    worksheet.Cells[row, 1].Value = p.HhNationalId;
+                    worksheet.Cells[row, 2].Value = p.FirstName;
+                    worksheet.Cells[row, 3].Value = p.Surname;
+                    worksheet.Cells[row, 4].Value = p.Gender;
+                    worksheet.Cells[row, 5].Value = p.YearOfBirth;
+                    worksheet.Cells[row, 6].Value = p.GroupType;
+                    worksheet.Cells[row, 7].Value = p.CategoryName;
+                    worksheet.Cells[row, 8].Value = p.ParticipantNationalId;
+                    worksheet.Cells[row, 9].Value = p.PwdTin;
+                    worksheet.Cells[row, 10].Value = p.HhGender;
+                    worksheet.Cells[row, 11].Value = p.ContactNumber;
+                    worksheet.Cells[row, 12].Value = p.Createdby;
+                    row++;
+                }
             }
 
-            // 4️⃣ Populate rows
-            int row = 2;
-            foreach (var p in participants)
-            {
-                worksheet.Cells[row, 1].Value = p.HhNationalId;
-                worksheet.Cells[row, 2].Value = p.FirstName;
-                worksheet.Cells[row, 3].Value = p.Surname;
-                worksheet.Cells[row, 4].Value = p.Gender;
-                worksheet.Cells[row, 5].Value = p.YearOfBirth;
-                worksheet.Cells[row, 6].Value = p.GroupType;
-                worksheet.Cells[row, 7].Value = p.CategoryName;
-                worksheet.Cells[row, 8].Value = p.ParticipantNationalId;
-                worksheet.Cells[row, 9].Value = p.PwdTin;
-                worksheet.Cells[row, 10].Value = p.HhGender;
-                worksheet.Cells[row, 11].Value = p.ContactNumber;
-                worksheet.Cells[row, 12].Value = p.Createdby;
-                row++;
-            }
-
-            // 5️⃣ Auto-fit columns
             worksheet.Cells[worksheet.Dimension.Address].AutoFitColumns();
 
-            // 6️⃣ Convert Excel package to byte array
             var excelData = package.GetAsByteArray();
+            var fileName = $"Participants_{gtid}_{groupType ?? "ALL"}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
 
-            // 7️⃣ Return as downloadable file
-            var fileName = $"Participants_{gtid}_{DateTime.Now:yyyyMMddHHmmss}.xlsx";
             return File(excelData,
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         fileName);
